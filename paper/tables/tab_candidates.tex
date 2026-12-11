@@ -1,0 +1,18 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\columnwidth}{@{}P{2.25cm}P{0.55cm}LP{0.95cm}@{}}
+\toprule
+Candidate & Path & Why / why not & Decision \\
+\midrule
+Agentic hybrid RAG over regulations & P7 & v1 has no retrieval index; answers cannot quote clauses & \textbf{T1} \\
+Conformal UQ + risk-controlled escalation & P8 & v1 threshold $\tau$ is TBD; valuation has no calibrated interval & \textbf{T2} \\
+Smart-plug sensing + NILM & P10 & v1 utilisation is a stored field; TRANSFER advice rests on it & \textbf{T3} \\
+GraphRAG over regulations & P7 & Strong for global summaries; corpus is small and clause-oriented & Merged into T1 \\
+Semantic-entropy LLM UQ & P8 & Useful signal for planner doubt, but no coverage guarantee alone & Input to T2 \\
+Document AI OCR (M1 import) & P4 & Valuable, but independent of the decision loop & Deferred \\
+LoRA fine-tuning on rules & P9 & Rules change yearly; retrieval is cheaper to update & Rejected \\
+RL-trained reasoning planner & P6 & No reward data yet; high cost & Deferred \\
+Multi-agent negotiation & P7 & Adds complexity without a clear research question & Rejected \\
+\bottomrule
+\end{tabularx}

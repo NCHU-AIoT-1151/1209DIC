@@ -1,0 +1,345 @@
+% =====================================================================
+% DIC5 -- Proposed scheme with advanced core techniques
+% Final project: LabSteward (https://github.com/dainosososo/AIOT_final)
+% Part of Intro / Related Work / Proposed Scheme, with article summary
+% table, SWOT 4x5 table and infographics (all figures are TikZ, no
+% external image files are needed).
+% Layout: figures/*.tex and tables/*.tex hold every infographic and
+% table (shared with assets.tex); references.tex holds the bibliography.
+% Overleaf: New Project -> Upload Project (zip of this folder);
+% main document = main.tex; compiler = pdfLaTeX.
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+% float placement: allow several wide tables/figures per page
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+
+\input{shared_defs}
+
+\begin{document}
+
+\title{LabSteward 2.0: Sensing-Grounded, Uncertainty-Aware Agentic RAG for Regulation-Compliant Laboratory Asset Stewardship\\
+\large DIC5 --- Proposed Scheme with Advanced Core Techniques}
+
+\author{
+\IEEEauthorblockN{Chao-Pin Pan, Kuan-Lin Chiu, Chun-Wei Lin, Yi-Hao Huang, Hao-Wei Chang}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{National Chung Hsing University}\\
+Taichung, Taiwan}
+}
+
+\maketitle
+
+\begin{abstract}
+LabSteward (v1) is a deployed LLM agent that helps university laboratories manage publicly funded assets: an LLM plans in a ReAct loop while a deterministic rule engine owns every number, a share-before-buy policy checks idle inventory before any purchase, and every state change requires human approval. Three weaknesses of v1 limit how far its advice can be trusted: utilisation is a self-reported field rather than a measurement, regulations are hand-encoded rules that cannot be retrieved or quoted, and neither the valuation nor the human-review trigger carries a calibrated measure of uncertainty. This document positions the project on the deep-learning success-path map, selects three complementary advanced techniques --- \emph{Agentic Hybrid RAG} (T1, evidence), \emph{Conformal Uncertainty Quantification with risk-controlled escalation} (T2, reliability) and \emph{IoT utilisation sensing with neural load disaggregation} (T3, reality) --- and presents the related work (with an article summary table and a SWOT 4$\times$5 table) and the proposed scheme (PA--PM) of LabSteward 2.0. No experiment has been run yet; all numbers in examples are illustrative and marked as such.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI agent, agentic RAG, conformal prediction, non-intrusive load monitoring, AIoT, asset management, public procurement, human-in-the-loop
+\end{IEEEkeywords}
+
+% =====================================================================
+\section*{Part A --- Success Path and Core-Technique Selection}
+% =====================================================================
+
+\subsection*{A.1 Identifying the success path}
+Following the course method, we first listed the top-10 deep-learning (DL) success paths with their evolution and 2026--2027 directions (Table~\ref{tab:paths}), and then mapped the project onto them top-down (``which path fits LabSteward?'') and bottom-up (``\emph{technique X} belongs to which success path?''). LabSteward is not a new network architecture or optimiser; its value lies in \emph{how a foundation model is grounded, made reliable and connected to the physical laboratory}. The primary path is therefore \textbf{P7 Retrieval- and Tool-Augmented Agents}, supported by \textbf{P8 Trustworthy and Uncertainty-Aware DL} and \textbf{P10 Time-Series and Sensor Learning (AIoT)}. P6 provides the planner LLM, P2 the sequence backbones used in P10, and P9 the means to run the sensing model on an edge gateway. Fig.~\ref{fig:evo} visualises the evolution of the three selected paths, with the techniques adopted in this work highlighted in green.
+
+\begin{table*}[t]
+\caption{Top-10 DL success paths, their evolution and 2026--2027 directions, and their role in LabSteward 2.0 (selected paths shaded)}
+\label{tab:paths}
+\centering
+\input{tables/tab_top10_success_paths}
+\end{table*}
+
+% ---------------- Fig. 1: evolution infographic ----------------
+\begin{figure*}[t]
+\centering
+\input{figures/fig_success_path_evolution}
+\caption{Infographic: evolution of the three selected success paths (top to bottom = old to new). Grey boxes are historical milestones; green boxes are the 2026--2027 techniques that LabSteward 2.0 adopts as T1, T2 and T3.}
+\label{fig:evo}
+\end{figure*}
+
+\subsection*{A.2 From many candidates to the top three}
+Table~\ref{tab:cand} lists the candidate techniques we considered. We kept the three that (i) each answer a distinct research question that v1 cannot answer, (ii) close an explicit gap in the v1 limitations, and (iii) feed one another. Deferred candidates are kept as future work rather than added as loose keywords.
+
+\begin{table}[t]
+\caption{Divergent candidate list and the ``focus on top 3'' decision}
+\label{tab:cand}
+\centering
+\input{tables/tab_candidates}
+\end{table}
+
+\begin{table}[t]
+\caption{The three core techniques and the research questions they answer}
+\label{tab:top3}
+\centering
+\input{tables/tab_top3_core_techniques}
+\end{table}
+
+\subsection*{A.3 Research topic and central hypothesis}
+\textbf{Research topic.} \emph{Sensing-Grounded, Uncertainty-Aware Agentic RAG for Regulation-Compliant Laboratory Asset Stewardship.}
+
+\textbf{Central research hypothesis.} An asset-management agent that (T3) measures utilisation from power signals, (T1) grounds every compliance statement in retrieved and verified regulation clauses, and (T2) attaches distribution-free uncertainty to every numeric output and escalates to a human only when a calibrated risk bound would otherwise be exceeded, will reduce wrong TRANSFER/DISPOSE advice and unsupported compliance claims compared with LabSteward v1, \emph{while sending fewer, not more, items to the PI}. The three techniques are needed together: sensing without uncertainty produces over-confident utilisation, retrieval without uncertainty cannot decide when evidence is insufficient, and uncertainty without sensing or retrieval only measures how little the agent knows.
+
+\textbf{The original proposal already incorporates} a ReAct planner with four deterministic read-only tools, a configurable rule file for procurement thresholds and minimum service lives, a share-before-buy procurement flow, a dual-track (book and market) valuation, role-based access control, a PI approval queue and an audit log. LabSteward 2.0 keeps all of these and pushes them to the 2026--2027 frontier: the rule file remains the source of truth for numbers, T1 adds retrievable and quotable clause text, T3 replaces the declared utilisation field with a measured one, and T2 turns the undefined review threshold $\tau$ into a calibrated quantity with a provable risk bound.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_research_positioning}
+\caption{Research positioning (after the course whiteboard): the existing project (circle) is pushed toward 2026--2027 by three complementary techniques.}
+\label{fig:pos}
+\end{figure}
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+\textbf{G. General.} With the explosive growth of large language models (LLMs) and tool-calling agents, organisations are moving routine administrative work from forms to conversational assistants; procurement in particular is being re-designed around agentic AI \cite{procmag2026}. Universities are an obvious beneficiary: laboratories hold many publicly funded instruments and computers whose purchase, lending, valuation and disposal are governed by detailed public rules \cite{yuntech,stdclass,ntu}. Our earlier system, LabSteward v1, showed that such an agent can be built safely when the LLM only plans and explains, deterministic tools own every number, and humans own every state change.
+
+\textbf{H. However.} Three problems remain, and each one weakens the advice that matters most. First, \emph{utilisation is declared, not measured}. The share-before-buy check and the TRANSFER advice both rely on a 30-day utilisation field that, in v1, is typed into the database. Under-utilisation of research equipment is a documented public problem \cite{cy2013}, but self-reported logs are exactly where it hides. Second, \emph{regulations are encoded but not retrievable}. The rule file is correct for the thresholds it contains, but the agent cannot answer an open question such as ``what must be attached to a disposal request for an asset that is still working?'' and cannot quote the clause it relies on; when LLMs answer such questions from memory, even commercial legal research tools hallucinate on a substantial fraction of queries \cite{magesh}. Third, \emph{nothing is calibrated}. The market value is a rule-based median, and the human-review threshold $\tau$ in the v1 design is still undefined, so the agent either escalates too often (and the PI ignores the queue) or too rarely (and wrong advice is released).
+
+\textbf{I. In literature.} Solutions in the literature fall, from old to new and from simple to complex, into four families: (1) record systems and deterministic rule engines; (2) end-to-end LLM assistants; (3) retrieval-augmented generation (RAG), from sparse and dense retrieval \cite{bm25,dpr,rag} to self-reflective and agentic RAG \cite{selfrag,crag,agenticrag}; and (4) tool-using agents that interleave reasoning and actions \cite{react,toolformer}, including hybrid designs in which the LLM calls an optimisation solver \cite{duan}. In parallel, uncertainty quantification has moved from Bayesian approximations \cite{mcdropout,ensembles} to distribution-free conformal methods \cite{vovk,cqr,crc}, and load monitoring has moved from hand-crafted signatures \cite{hart} to deep disaggregation \cite{neuralnilm,seq2point,bert4nilm}.
+
+\textbf{J. Judgement.} Rule engines are exact but brittle and silent outside their rules; end-to-end LLMs are fluent but hallucinate numbers and clauses; naive RAG grounds answers but cannot tell when its evidence is insufficient; tool-using agents are capable but unstable across repeated trials \cite{taubench}. None of the four families measures the physical state of an asset, and none attaches a guaranteed error rate to its advice. Section~\ref{sec:rw} gives the full SWOT comparison (Table~\ref{tab:swot}).
+
+\textbf{K. Keypoint.} The design spirit of LabSteward 2.0 is to treat the agent as a decision system with three verifiable inputs --- measured reality, retrieved evidence and calibrated uncertainty --- rather than as a chatbot with tools. In one line:
+\begin{center}
+\fbox{\parbox{0.92\columnwidth}{\centering\small
+Agentic Hybrid RAG (\textbf{T1}: Evidence) + Conformal UQ (\textbf{T2}: Reliability) + Utilisation Sensing (\textbf{T3}: Reality)\\[2pt]
+\emph{From record-based, rule-only bookkeeping to sensing-grounded, evidence-cited and risk-controlled agentic stewardship.}}}
+\end{center}
+The intended contributions are: (C1) a clause-level agentic hybrid retrieval loop that refuses to state a compliance claim without a verified citation; (C2) conformalised quantile regression for the market-value track and a conformal interval for measured utilisation, so that every advice is stated with a coverage guarantee; (C3) a conformal-risk-controlled escalation gate that replaces the undefined threshold $\tau$ with one that provably bounds the rate of wrongly auto-released advice; (C4) a smart-plug and edge-NILM pipeline that turns utilisation into a measured quantity; and (C5) a closed loop in which the existing PI approval queue supplies the labels that keep T2 calibrated.
+
+\textbf{L. List of the organisation.} Section~\ref{sec:rw} reviews related work and organises it with an article summary table and a SWOT 4$\times$5 table. Section~\ref{sec:ps} presents the proposed scheme from aim (PA) to mathematical proof (PM). Section~\ref{sec:sim} outlines how the scheme will be evaluated.
+
+% =====================================================================
+\section{Related Work}
+\label{sec:rw}
+% =====================================================================
+
+This section introduces the basic principles of each family of methods and judges them against the needs of a laboratory asset agent. Full formulations, algorithms and implementation details are deferred to Section~\ref{sec:ps}. Table~\ref{tab:summary} summarises the representative articles; the discussion below follows the A2Z structure (M: methods from old to new; N: new trends and novelty; O: organised judgement).
+
+\begin{table*}[t]
+\caption{Article summary table (AI techniques T1--T3 and domain knowledge)}
+\label{tab:summary}
+\centering
+\input{tables/tab_article_summary}
+\end{table*}
+
+\subsection*{M. Methods (from old to new, simple to complex)}
+
+\textbf{M1. Record systems and deterministic rule engines.} The oldest and still dominant solution is a campus property system that records each asset, its custodian and its minimum service life, combined with procedural rules for purchase thresholds and disposal \cite{yuntech,stdclass,ntu}. Expressed as code, these rules become a deterministic rule engine. Its strength is exactness: a threshold of NT\$150,000 is applied the same way every time and can be audited line by line. Its weakness is that it only knows what has been written into it. It cannot answer a question whose answer is in a clause that was never encoded, it cannot explain itself in the user's words, and it trusts its inputs completely --- if a custodian records a utilisation of 60\% for an instrument that has not been switched on for a month, the rule engine faithfully computes the wrong advice. LabSteward v1 keeps this family as its numeric core, and we keep it in 2.0, but the failure modes above are what T1 and T3 address.
+
+\textbf{M2. End-to-end LLM assistants.} The simplest way to add language understanding is to give the question to an LLM. This removes the brittleness of fixed forms, but every number and every rule is then produced by next-token prediction. In inventory control, Duan \emph{et al.} showed that an LLM acting as an end-to-end solver is markedly costlier than a hybrid in which the LLM only clarifies and extracts parameters and a solver computes the decision, and that giving the LLM complete information does not close the gap \cite{duan}. In regulated domains the cost is not only money: audits of legal research assistants show that hallucinated or mis-grounded citations remain common even in commercial products \cite{magesh}. This family is therefore unsuitable for any statement that a PI might sign.
+
+\textbf{M3. Retrieval-augmented generation.} RAG separates knowledge from the model. Sparse retrieval such as BM25 ranks passages by a probabilistic term-relevance model and remains strong for exact legal vocabulary \cite{bm25}; dense passage retrieval learns query and passage embeddings and recovers paraphrases that BM25 misses \cite{dpr}. Lewis \emph{et al.} combined a dense retriever with a generator and showed that retrieved evidence improves knowledge-intensive generation while keeping knowledge updatable without retraining \cite{rag}. Fusion of sparse and dense rankings, for instance by reciprocal rank fusion, is a simple and robust way to combine both \cite{rrf}; in a laboratory setting, Liu \emph{et al.} reported that hybrid retrieval over a lightly structured text database raised the top-1 hit rate from 33.3\% to 56.4\% \cite{liu}. The limitation of first-generation RAG is that it retrieves once and trusts whatever it retrieved. Self-RAG trains the model to decide when to retrieve and to critique its own output with reflection tokens \cite{selfrag}; Corrective RAG adds a lightweight evaluator that triggers corrective actions, including web search, when retrieved documents are judged unreliable \cite{crag}; GraphRAG builds an entity graph over the corpus for global, query-focused summarisation \cite{graphrag}. Gao \emph{et al.} made the evaluation of such systems concrete by measuring whether each generated statement is actually supported by its cited passages, and found that even strong models leave many statements without full citation support \cite{alce}.
+
+\textbf{M4. Tool-using and agentic systems.} ReAct interleaves free-text reasoning with tool calls and observations and is the pattern behind most current agent frameworks \cite{react}; Toolformer showed that models can learn when and how to call APIs \cite{toolformer}. The survey of Singh \emph{et al.} describes the convergence of the two lines into \emph{agentic RAG}, where an agent plans retrieval, routes between sources and iterates until it is satisfied \cite{agenticrag}. Agents are, however, unreliable in a specific way: on $\tau$-bench, which requires following a domain policy while talking to a simulated user and calling tools, success rates drop sharply when the same task must succeed on every one of $k$ repeated trials (pass$^8$ below 25\% in the retail domain) \cite{taubench}. Shopping agents struggle with multi-attribute filtering and sorting \cite{deepshop}, and LLM-based product entity matching is sensitive to prompt wording \cite{peeters}. These results justify v1's decision to keep numbers in deterministic tools and to require human approval, but they also show that a fixed rule of ``always ask the PI'' does not scale and that the agent needs a principled way to know when it is likely to be wrong.
+
+\textbf{M5. Uncertainty quantification.} Early deep-learning uncertainty methods approximate a Bayesian posterior: Monte Carlo dropout reinterprets dropout at test time as approximate variational inference \cite{mcdropout}, and deep ensembles use the disagreement of independently trained networks \cite{ensembles}. Guo \emph{et al.} showed that modern networks are often over-confident and that simple temperature scaling repairs much of the miscalibration \cite{calibration}. These methods give useful signals but no finite-sample guarantee. Conformal prediction provides one under the sole assumption of exchangeability: a calibration set of non-conformity scores yields prediction sets that contain the truth with probability at least $1-\alpha$ \cite{vovk,lei,gentle}. Conformalised quantile regression adapts the interval width to heteroscedastic data while keeping the guarantee \cite{cqr}, adaptive conformal inference maintains long-run coverage when the data distribution drifts \cite{aci}, and conformal risk control generalises the guarantee from miscoverage to any bounded monotone loss \cite{crc}. For LLMs, semantic entropy clusters sampled answers by meaning and detects confabulations \cite{semanticentropy}, and KnowNo applies conformal prediction to an LLM planner so that a robot asks a human for help only when the set of plausible actions is not a singleton \cite{knowno}. For tabular valuation, gradient-boosted trees such as LightGBM remain strong point predictors \cite{lightgbm}; residual-value studies of heavy equipment confirm their advantage while warning about sensitivity to pre-processing \cite{huymajer}, and listing data indicate that consumer electronics lose value roughly exponentially \cite{reznicek}.
+
+\textbf{M6. Load monitoring and utilisation sensing.} Non-intrusive load monitoring (NILM) infers which appliances are on from an aggregate power signal; Hart's original method matched step changes in real and reactive power to appliance signatures \cite{hart}. Public datasets such as REDD and UK-DALE enabled learning-based approaches \cite{redd,ukdale}, and Neural NILM applied convolutional and recurrent networks to disaggregation \cite{neuralnilm}. Sequence-to-point learning maps a window of aggregate power to the appliance power at the window midpoint, which stabilises training and improved accuracy on standard benchmarks \cite{seq2point}; BERT4NILM replaced the convolutional encoder with a bidirectional transformer \cite{bert4nilm}. Most recently, time-series foundation models such as Chronos and TimesFM forecast unseen series zero-shot \cite{chronos,timesfm}, and selective state-space models offer linear-time sequence modelling suitable for long sensor streams \cite{mamba}. Work on tiny deep learning shows that such models can run on micro-controllers \cite{mcunet}. All of this literature, however, targets household energy use; we found no work that turns disaggregated power into the \emph{utilisation evidence} required by public-asset rules.
+
+\subsection*{N. New trends and the novelty of the proposed scheme}
+
+Three trends define 2025--2027. First, retrieval is becoming \emph{agentic and self-critical}: the agent, not a fixed pipeline, decides when evidence is sufficient \cite{selfrag,crag,agenticrag}. Second, uncertainty is moving from scores to \emph{guarantees}: conformal methods now bound arbitrary risks \cite{crc}, survive drift \cite{aci} and have been applied to LLM planners \cite{knowno}. Third, sensing is moving from task-specific networks to \emph{foundation models and edge deployment} \cite{chronos,timesfm,mcunet}. Each trend has been studied on its own. The novelty of LabSteward 2.0 is the coupling: (i) T3 converts utilisation into a measurement with its own conformal interval, so share-before-buy and TRANSFER advice are triggered only when the \emph{upper} end of the interval is below the threshold; (ii) T1 treats a compliance statement as valid only if every claim is supported by a retrieved clause and agrees with the rule engine; and (iii) T2 combines the interval widths, the evidence-support score and the planner's semantic uncertainty into one non-conformity score, and uses conformal risk control on the outcomes of past PI decisions to set the escalation threshold. The human approval queue that v1 already has is therefore no longer only a safety net but also the source of calibration labels --- a closed loop that none of the surveyed systems provides. Throughout, we keep the domain knowledge (property definition, minimum service life, procurement thresholds, split-order rule) as deterministic rules and use AI techniques only where the rules need evidence, measurement or calibration.
+
+\subsection*{O. Organise: judgement and SWOT}
+
+Table~\ref{tab:swot} organises the judgement of Section~II-M into a SWOT 4$\times$5 table: the four rows are strengths, weaknesses, opportunities and threats, and the five columns are the method families, with the proposed scheme as the last column.
+
+\begin{table*}[t]
+\caption{SWOT 4$\times$5 table of method families for laboratory asset agents}
+\label{tab:swot}
+\centering
+\input{tables/tab_swot_4x5}
+\end{table*}
+
+The table makes the trade-off visible. Moving from C1 to C4 adds language understanding and tool use but leaves two inputs unverified: the utilisation figure and the release decision. C3 contributes the idea of grounding but not the ability to know when grounding failed. C5 is not a replacement for C1--C4 but a layer on top of them: the rule engine of C1 remains the authority on numbers, the generator and retriever of C2 and C3 become components of T1, and the ReAct loop of C4 remains the controller. Its main weakness is that it needs data that v1 does not yet collect --- power traces and labelled PI decisions --- which is why the evaluation plan in Section~\ref{sec:sim} includes a calibration phase in which every decision is still reviewed.
+
+\textbf{Reading the article summary table across groups.} Table~\ref{tab:summary} deliberately mixes AI-technique papers (T1--T3) with domain papers, and reading it across these groups shows three patterns. First, the domain papers identify the \emph{failure} and the technique papers supply the \emph{mechanism}, but they rarely meet. The Control Yuan report documents idle instruments \cite{cy2013} yet offers no measurement method; the NILM papers offer a measurement method \cite{seq2point,bert4nilm} yet evaluate it on household appliances and energy metrics, never on whether a public asset should be transferred. Likewise, the legal-hallucination audit \cite{magesh} shows that retrieval alone does not make a compliance answer trustworthy, while the citation benchmark \cite{alce} supplies exactly the metric needed to measure that, and the self-critical RAG papers \cite{selfrag,crag} supply the mechanism to act on it. LabSteward 2.0 is positioned at these meeting points. Second, every technique group has moved from \emph{heuristic confidence} to \emph{verifiable confidence}: retrieval from ``top-$k$ passages'' to ``claims supported by passages''; uncertainty from ensembles and dropout to conformal coverage and risk control \cite{cqr,crc}; sensing from threshold rules on power steps \cite{hart} to learned models evaluated against ground truth \cite{seq2point}. Our design adopts the verifiable form in all three. Third, the domain papers on agents agree that the LLM should not be trusted with numbers \cite{duan} and that tool agents are inconsistent across trials \cite{taubench}, but they stop at ``add a human''. KnowNo \cite{knowno} is the only paper in the table that decides \emph{when} to add a human with a statistical guarantee, and it does so for robot manipulation rather than for regulated administrative decisions; transferring that idea to compliance and valuation, and feeding it with labels from an approval queue that already exists, is the step that our scheme adds.
+
+\textbf{What the literature leaves open.} Four questions are not answered by any of the surveyed works and define what the evaluation must show. (i) \emph{Does measured utilisation change decisions?} If the plug-based utilisation interval rarely moves an asset across the 20\% idle threshold, T3 adds cost without benefit; the ablation 2.0$-$T3 tests this directly. (ii) \emph{Is clause-level verification affordable?} Agentic retrieval multiplies LLM calls; the loop must stop after a small number of rounds, and the remaining unsupported claims must be removed rather than rephrased, so the interesting quantity is the trade-off between citation precision and latency. (iii) \emph{Is exchangeability plausible?} Conformal guarantees are marginal and assume that future requests resemble past ones. A semester change, a new grant or a price shock for GPUs violates this; adaptive conformal inference \cite{aci} restores a long-run guarantee, but only if the PI keeps reviewing a random sample of auto-released items, which costs PI time. (iv) \emph{Does a lower escalation rate preserve safety?} The goal of T2 is not to escalate less at any price but to escalate less \emph{at a fixed wrong-release rate} $\beta$; the evaluation must therefore report both quantities together, never the escalation rate alone. Finally, the domain constraints limit how far any AI component may go. The property definition (NT\$10,000 and two years), the minimum service life, the procurement thresholds and the split-order rule are legal facts, not predictions; they stay in the deterministic rule engine, and the AI techniques may only supply evidence for them, measurements to feed them, or a calibrated statement of how sure the system is when it applies them. This division between AI techniques and domain knowledge is the main lesson we take from the related work and the main constraint on the scheme that follows.
+
+% =====================================================================
+\section{Proposed Scheme}
+\label{sec:ps}
+% =====================================================================
+
+\subsection*{PA --- Aim}
+Build an asset-stewardship agent whose advice (KEEP, TRANSFER, REPAIR, DISPOSE, BORROW-instead-of-BUY, procurement route) is (i) based on measured utilisation, (ii) supported by quoted regulation clauses, and (iii) released automatically only when a calibrated bound on the rate of wrong releases is satisfied; otherwise it is escalated to a human.
+
+\subsection*{PB --- Based on, background and benefit}
+The scheme is based on LabSteward v1 (ReAct planner, four read-only tools, \texttt{rules.yaml}, dual-track valuation, RBAC, PI queue, audit log). The benefit for the laboratory is fewer duplicate purchases and fewer wrongly kept or wrongly disposed assets; for the PI, a shorter approval queue containing only the uncertain cases; and for auditors, a trace that links each decision to a sensor record, a clause and an uncertainty statement.
+
+\subsection*{PC --- Cure and cause}
+Wrong advice in v1 has three causes, each with a cure. \emph{Wrong input} (declared utilisation) is cured by T3, which measures it. \emph{Unsupported claims} (rules that exist only as code, or answers from LLM memory) are cured by T1, which retrieves and verifies the clause. \emph{Unknown reliability} (no interval, undefined $\tau$) is cured by T2, which provides coverage-guaranteed intervals and a risk-controlled gate. The cures work because each removes a specific source of error that the others cannot see.
+
+\subsection*{PD --- Design and paradigm shift}
+The paradigm shifts from ``LLM + rules + always ask a human'' to ``LLM + rules + \emph{measured, cited, calibrated} inputs + ask a human \emph{when the risk bound requires it}''. The rule engine stays the single source of truth for numbers; the three techniques supply what the rule engine needs but cannot produce.
+
+\subsection*{PE --- Paper elements}
+(E1) smart plugs and an edge gateway; (E2) utilisation estimator (Seq2Point disaggregation + conformal utilisation interval); (E3) regulation corpus split at clause level; (E4) hybrid retriever (BM25 + dense + reciprocal rank fusion) with a claim verifier; (E5) valuation model (LightGBM quantile regression + CQR); (E6) ReAct planner LLM; (E7) deterministic rule engine (\texttt{rules.yaml}, standard classification table); (E8) conformal escalation gate; (E9) PI approval queue and audit log; (E10) calibration store fed by E9.
+
+\subsection*{PF --- Formulation and function}
+For a request $x$ the system produces advice $a(x)$, an evidence set $\mathcal{E}(x)$ of clause identifiers, a utilisation interval $[u^{-},u^{+}]$, a value interval $[V^{-},V^{+}]$ and a non-conformity score $s(x)\in[0,1]$. The advice is released automatically iff no rule is violated, the action does not commit a state change, and $s(x)\le\hat\tau$, where $\hat\tau$ is set by conformal risk control (PM). Otherwise the request enters the PI queue, and the PI decision $y\in\{\text{correct},\text{wrong}\}$ is stored as a calibration label.
+
+\subsection*{PG --- Graph (architecture)}
+Fig.~\ref{fig:arch2} shows the architecture. Blue, orange and green mark T1, T2 and T3; grey marks components retained from v1. The dashed arrow is the calibration loop.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig_architecture}
+\caption{Infographic: architecture of LabSteward 2.0. Grey: retained from v1. Blue: T1 agentic hybrid RAG. Orange: T2 conformal uncertainty and escalation. Green: T3 utilisation sensing. The dashed loop turns PI decisions into calibration labels.}
+\label{fig:arch2}
+\end{figure*}
+
+\subsection*{PH --- How the design goal is achieved}
+\emph{Measured reality (T3).} Each bench or high-value instrument is connected to a smart plug that streams power at 1\,Hz to an edge gateway. When several devices share a plug, a Seq2Point network estimates each device's power; otherwise the device's own trace is used. A device is \emph{in use} in a second when its estimated power exceeds a per-device threshold learned from its idle and active modes. Daily utilisation during working hours is aggregated, and a conformal interval is computed from calibration days with ground-truth logs (PM, Eq.~\ref{eq:uint}).
+
+\emph{Cited evidence (T1).} Regulations and campus rules are split into clauses with identifiers. For each compliance question the planner issues one or more queries; BM25 and a dense retriever return ranked clauses, which are fused by reciprocal rank fusion (Eq.~\ref{eq:rrf}). A verifier checks, claim by claim, that the drafted answer is entailed by a retrieved clause and that any number in it equals the rule engine's value. Unsupported claims trigger a re-query (at most $K$ rounds) and are otherwise removed and flagged.
+
+\emph{Calibrated reliability (T2).} The valuation tool returns a CQR interval; the utilisation tool returns its conformal interval; the verifier returns the fraction of supported claims; and the planner's semantic entropy over a few sampled explanations measures linguistic doubt. These are combined into one score $s(x)$ (Eq.~\ref{eq:score}). The gate threshold $\hat\tau$ is chosen by conformal risk control on past PI decisions (Theorem~\ref{thm:crc}) and adapted online under drift (Eq.~\ref{eq:aci}).
+
+\subsection*{PI --- Implementation, interaction among elements and pseudo-code}
+Algorithm~\ref{alg:main} extends the v1 main loop. Lines marked T1--T3 are new; the RBAC check, the rule engine and the human review are retained.
+
+\begin{algorithm}[t]
+\caption{LabSteward 2.0 main loop}
+\label{alg:main}
+\small
+\begin{algorithmic}[1]
+\Require query $Q$, role $r$; calibration store $\mathcal{D}$
+\Ensure advice $a$, evidence $\mathcal{E}$, intervals, audit record
+\State $(\textit{intent},\textit{params}) \gets \textsc{LLM.parse}(Q)$
+\If{\textbf{not} \textsc{authorized}$(r,\textit{intent})$} \Return \textsc{Deny}
+\EndIf
+\State $[u^-,u^+] \gets \textsc{Utilisation}(\textit{asset})$ \Comment{T3, nightly batch}
+\State $[V^-,V^+] \gets \textsc{CQR}(\textit{asset})$ \Comment{T2}
+\State $R \gets \textsc{RuleEngine}(\textit{intent},\textit{params},u^+,V^+)$
+\State $\mathcal{E}\gets\emptyset$
+\For{$k=1$ \textbf{to} $K$} \Comment{T1 agentic retrieval}
+  \State $q_k \gets \textsc{LLM.query}(Q, R, \mathcal{E})$
+  \State $\mathcal{E} \gets \mathcal{E}\cup \textsc{Rerank}(\textsc{RRF}(\textsc{BM25}(q_k),\textsc{Dense}(q_k)))$
+  \State $(\textit{draft}, \rho) \gets \textsc{Verify}(\textsc{LLM.explain}(R,\mathcal{E}), \mathcal{E}, R)$
+  \If{$\rho = 1$} \textbf{break} \EndIf
+\EndFor
+\State $s \gets \textsc{Score}(u^+-u^-, V^+-V^-, \rho, H_{\text{sem}})$ \Comment{Eq.~(\ref{eq:score})}
+\If{$R.\textit{violations}\neq\emptyset$ \textbf{or} $R.\textit{commits}$ \textbf{or} $s>\hat\tau$}
+  \State $y \gets \textsc{HumanReview}(R,\mathcal{E},\textit{draft})$; \ $\mathcal{D}\gets\mathcal{D}\cup\{(s,y)\}$
+  \State $\hat\tau \gets \textsc{CRC}(\mathcal{D},\beta)$ \Comment{T2 recalibration}
+\EndIf
+\State \textsc{AuditLog}$(Q,R,\mathcal{E},s,y)$; \Return $(\textit{draft},\mathcal{E},[u^-,u^+],[V^-,V^+])$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection*{PJ --- Jump to an example}
+\emph{All numbers in this example are illustrative and have not been measured.} A new student asks for a deep-learning workstation. In v1, asset A003 (RTX 4090 workstation) has a stored utilisation of 15\%, so the agent recommends borrowing it. In 2.0, A003's smart plug reports a point estimate $\hat u=17\%$ with a 90\% conformal interval $[13\%,22\%]$. Because $u^+=22\%$ exceeds the 20\% idle threshold, the system does \emph{not} state that A003 is idle; it states that A003 is ``probably under-used'' and, since a borrowing request does not commit a state change on its own, it auto-releases the suggestion with the interval only if $s\le\hat\tau$. The retrieval loop returns the clause on minimum service life and the campus small-purchase rule; the verifier confirms that the NT\$150,000 figure in the draft matches \texttt{rules.yaml}. If the student still needs a new machine, the CQR valuation of A003 (e.g.\ $[\text{NT\$}71{,}000, \text{NT\$}104{,}000]$ around the v1 market median of NT\$87,400) is attached, and the purchase request, which commits a state change, goes to the PI with all evidence.
+
+\subsection*{PK --- Key point contributions}
+(1) Utilisation becomes a measured quantity with an interval, and advice depends on the conservative bound. (2) Every compliance statement is clause-cited and number-checked against the rule engine. (3) The review threshold is no longer a hand-picked $\tau$ but $\hat\tau$ with a distribution-free bound on the wrong-release rate. (4) The existing HITL queue doubles as the calibration source, closing the loop.
+
+\subsection*{PL --- Later: how the simulation will be done}
+Section~\ref{sec:sim} gives the plan: offline pre-training of the disaggregation model on public datasets, a calibration phase in the laboratory with full human review, and a comparison against v1 and the baselines of the original proposal, with ablations that remove T1, T2 or T3 individually.
+
+\subsection*{PM --- Mathematical formulation and proofs}
+
+\textbf{T3: utilisation.} Let $p_t$ be the plug power at second $t$ and $f_\theta$ a Seq2Point network that maps the window $\mathbf{p}_{t-w:t+w}$ to device $i$'s power $\hat p^{(i)}_t$. With per-device on-threshold $\eta_i$ and working-hour set $\mathcal{T}_d$ of day $d$,
+\begin{equation}
+\hat u_{i,d}=\frac{1}{|\mathcal{T}_d|}\sum_{t\in\mathcal{T}_d}\mathbf{1}\!\left[f_\theta(\mathbf{p}_{t-w:t+w})>\eta_i\right].
+\end{equation}
+On $n_u$ calibration days with ground-truth utilisation $u_{i,d}$, let $r_d=|\hat u_{i,d}-u_{i,d}|$ and let $\hat q_u$ be the $\lceil (n_u+1)(1-\alpha)\rceil$-th smallest $r_d$. The 30-day utilisation interval is
+\begin{equation}
+\label{eq:uint}
+[u^-,u^+]=\Big[\max(0,\bar u-\hat q_u),\ \min(1,\bar u+\hat q_u)\Big],
+\end{equation}
+where $\bar u$ is the mean of $\hat u_{i,d}$. TRANSFER is advised only if the asset works and $u^+<u_{\min}$.
+
+\textbf{T1: hybrid retrieval.} For clause $c$ and rankers $\mathcal{R}=\{\text{BM25},\text{dense}\}$,
+\begin{equation}
+\label{eq:rrf}
+\mathrm{RRF}(c)=\sum_{m\in\mathcal{R}}\frac{1}{k_0+\mathrm{rank}_m(c)},\qquad k_0=60 \ \text{\cite{rrf}}.
+\end{equation}
+For a draft with claims $\{z_1,\dots,z_J\}$, the support ratio is $\rho=\frac{1}{J}\sum_{j}\mathbf{1}[\exists c\in\mathcal{E}:\ \mathrm{NLI}(c\Rightarrow z_j)\ge\gamma \wedge \mathrm{num}(z_j)=\mathrm{num}_{\text{rule}}(z_j)]$, where the second condition requires every number to equal the rule engine's value.
+
+\textbf{T2: valuation interval (CQR).} Let $\hat q_{lo},\hat q_{hi}$ be LightGBM quantile regressors at levels $\alpha/2$ and $1-\alpha/2$, trained on a training split. On a calibration split $\{(x_j,y_j)\}_{j=1}^{n}$ of market listings, define $E_j=\max\{\hat q_{lo}(x_j)-y_j,\ y_j-\hat q_{hi}(x_j)\}$ and let $\hat Q$ be the $\lceil (n+1)(1-\alpha)\rceil$-th smallest $E_j$. Then
+\begin{equation}
+C(x)=\big[\hat q_{lo}(x)-\hat Q,\ \hat q_{hi}(x)+\hat Q\big]=[V^-,V^+].
+\end{equation}
+
+\begin{theorem}[Marginal coverage \cite{cqr,lei}]
+\label{thm:cov}
+If $(x_1,y_1),\dots,(x_n,y_n),(x_{n+1},y_{n+1})$ are exchangeable, then $\Pr\{y_{n+1}\in C(x_{n+1})\}\ge 1-\alpha$.
+\end{theorem}
+\begin{IEEEproof}
+$y_{n+1}\in C(x_{n+1})$ iff $E_{n+1}\le\hat Q$. Because the quantile regressors were fitted on a separate split, the scores $E_1,\dots,E_{n+1}$ are exchangeable, so the rank of $E_{n+1}$ among them is uniform on $\{1,\dots,n+1\}$ (ties broken at random). Hence $\Pr\{E_{n+1}\le\hat Q\}\ge\lceil (n+1)(1-\alpha)\rceil/(n+1)\ge 1-\alpha$. The same argument with $r_d$ gives coverage for Eq.~(\ref{eq:uint}).
+\end{IEEEproof}
+
+\textbf{T2: non-conformity score and escalation gate.} With normalised interval widths, support ratio $\rho$ and semantic entropy $H_{\text{sem}}$ over $M$ sampled explanations,
+\begin{equation}
+\label{eq:score}
+s(x)=\max\Big\{\tfrac{V^+-V^-}{V^++V^-},\ \tfrac{u^+-u^-}{1},\ 1-\rho,\ \tfrac{H_{\text{sem}}}{\log M}\Big\}\in[0,1].
+\end{equation}
+For past reviewed requests $i=1,\dots,n$ with label $e_i=1$ if the advice was wrong, define the loss of auto-releasing at threshold $\tau$ as $L_i(\tau)=e_i\,\mathbf{1}[s_i\le\tau]\in\{0,1\}$, which is non-decreasing in $\tau$ and bounded by $B=1$. With $\hat R_n(\tau)=\frac{1}{n}\sum_i L_i(\tau)$ and target wrong-release rate $\beta$,
+\begin{equation}
+\hat\tau=\sup\Big\{\tau\in[0,1]:\ \tfrac{n}{n+1}\hat R_n(\tau)+\tfrac{B}{n+1}\le\beta\Big\}.
+\end{equation}
+
+\begin{theorem}[Risk control \cite{crc}]
+\label{thm:crc}
+If $(s_1,e_1),\dots,(s_{n+1},e_{n+1})$ are exchangeable, then $\mathbb{E}[L_{n+1}(\hat\tau)]\le\beta$, i.e.\ the probability that a new request is auto-released \emph{and} wrong is at most $\beta$.
+\end{theorem}
+\begin{IEEEproof}[Proof sketch]
+Substitute $\lambda=-\tau$; then $L_i$ is non-increasing in $\lambda$ and $\hat\lambda=-\hat\tau$ is exactly the conformal-risk-control choice $\inf\{\lambda: \frac{n}{n+1}\hat R_n(\lambda)+\frac{B}{n+1}\le\beta\}$. Let $\hat\lambda'$ be the same quantity computed on all $n+1$ points with the empirical risk $\hat R_{n+1}$. Because $L_{n+1}\le B$, $\hat R_{n+1}(\lambda)\le\frac{n}{n+1}\hat R_n(\lambda)+\frac{B}{n+1}$, so $\hat\lambda'\le\hat\lambda$ and, by monotonicity, $L_{n+1}(\hat\lambda)\le L_{n+1}(\hat\lambda')$. $\hat\lambda'$ is a symmetric function of the $n+1$ exchangeable points, so $\mathbb{E}[L_{n+1}(\hat\lambda')]=\mathbb{E}[\hat R_{n+1}(\hat\lambda')]\le\beta$ by its definition (using right-continuity of $\hat R_{n+1}$). Combining the two inequalities gives the claim.
+\end{IEEEproof}
+
+\textbf{Labels and drift.} Labels $e_i$ exist only for reviewed requests. During the calibration phase every request is reviewed, so the calibration set is unbiased; afterwards, a random fraction $\epsilon$ of auto-releasable requests is still sent to the PI to keep the set representative. Because second-hand prices and usage patterns drift, the miscoverage level of the valuation interval is updated online by adaptive conformal inference \cite{aci}:
+\begin{equation}
+\label{eq:aci}
+\alpha_{t+1}=\alpha_t+\gamma\,(\alpha-\mathrm{err}_t),\qquad \mathrm{err}_t=\mathbf{1}[y_t\notin C_{\alpha_t}(x_t)],
+\end{equation}
+which guarantees that the long-run miscoverage frequency converges to $\alpha$ without any distributional assumption.
+
+\textbf{Decision rule.} With working flag $w$, elapsed years $t$, minimum life $L$ and repair cost $c_r$: DISPOSE iff $\neg w \wedge t\ge L \wedge c_r>V^+$; REPAIR iff $\neg w$ and not DISPOSE; TRANSFER iff $w\wedge u^+<u_{\min}$; otherwise KEEP. Reaching $L$ alone never triggers disposal, following the standard classification \cite{stdclass}. Using $V^+$ and $u^+$ makes the two irreversible-in-practice actions (dispose, transfer away) conservative by construction.
+
+% =====================================================================
+\section{Planned Simulation (Q--S)}
+\label{sec:sim}
+% =====================================================================
+\textbf{Q. Quality and quantity metrics.} Task success; pass$^k$ with $k=4$ \cite{taubench}; regulation-violation rate; wrong-release rate (target $\le\beta$) and escalation rate; empirical coverage and mean width of value and utilisation intervals; citation recall and precision \cite{alce}; utilisation mean absolute error against ground-truth logs.
+
+\textbf{R. Related methods to compare.} B1 manual spreadsheet workflow, B2 LLM without tools, B3 RAG-only assistant (from the original proposal), B4 LabSteward v1; ablations 2.0$-$T1, 2.0$-$T2 (fixed $\tau$), 2.0$-$T3 (declared utilisation).
+
+\textbf{S. Simulation setup.} Seq2Point pre-trained on REDD and UK-DALE \cite{redd,ukdale} and fine-tuned on laboratory plug data; valuation trained on second-hand listings; the 50 scenario tasks of the original proposal extended with utilisation and citation ground truth; a four-week calibration phase with full PI review. No result is reported here because no experiment has been run.
+
+% =====================================================================
+\input{references}
+
+\end{document}

@@ -1,0 +1,50 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  blk/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, text width=2.7cm, minimum height=0.95cm},
+  v1/.style={blk, fill=oldgray, draw=gray!70},
+  b1/.style={blk, fill=tone!12, draw=tone, line width=0.7pt},
+  b2/.style={blk, fill=ttwo!12, draw=ttwo, line width=0.7pt},
+  b3/.style={blk, fill=tthree!12, draw=tthree, line width=0.7pt},
+  arr/.style={-{Stealth[length=1.8mm]}, thick, gray!70!black},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}
+]
+% inputs
+\node[v1] (user) at (0,2.6) {\textbf{User query}\\member / manager / PI (RBAC)};
+\node[b3] (plug) at (0,0) {\textbf{Smart plugs}\\1 Hz power per bench};
+\node[b1] (corp) at (0,-2.6) {\textbf{Regulation corpus}\\clause-level chunks};
+% T3 / T1 processing
+\node[b3] (nilm) at (3.6,0) {\textbf{Edge NILM (T3)}\\Seq2Point $\to$ on/off\\utilisation $[u^-,u^+]$};
+\node[b1] (rag) at (3.6,-2.6) {\textbf{Hybrid retriever (T1)}\\BM25 + dense + RRF\\claim verifier};
+% planner
+\node[v1, text width=3.0cm, minimum height=1.3cm] (plan) at (7.4,2.6) {\textbf{Planner LLM (ReAct)}\\intent, tool calls,\\explanation};
+% tools
+\node[v1] (rule) at (7.4,0.75) {\textbf{Rule engine}\\rules.yaml, service life,\\thresholds, split order};
+\node[b2] (val) at (7.4,-0.85) {\textbf{Valuation (T2)}\\LightGBM quantiles + CQR\\$[V^-,V^+]$};
+\node[b1] (agr) at (7.4,-2.6) {\textbf{Agentic loop (T1)}\\re-query until claims\\are supported};
+% gate & outputs
+\node[b2, text width=3.0cm, minimum height=1.3cm] (gate) at (11.3,0) {\textbf{Conformal escalation gate (T2)}\\$s(x)\le\hat\tau$ ?\\(risk control, ACI)};
+\node[v1] (auto) at (14.9,1.4) {\textbf{Auto-release}\\advice + citations\\+ intervals};
+\node[v1] (pi) at (14.9,-1.4) {\textbf{PI approval queue}\\approve / reject};
+\node[v1] (audit) at (14.9,-3.4) {\textbf{Audit log}};
+\node[b2] (cal) at (11.3,-3.4) {\textbf{Calibration store}\\$(s_i, \text{wrong}_i)$};
+% arrows
+\draw[arr] (user) -- (plan);
+\draw[arr] (plug) -- (nilm);
+\draw[arr] (corp) -- (rag);
+\draw[arr] (nilm.east) -- node[lbl, above] {utilisation} (rule.west);
+\draw[arr] (rag) -- (agr);
+\draw[arr] (plan) -- (rule);
+\draw[arr] (plan.east) to[out=-10,in=10] (val.east);
+\draw[arr] (plan.west) to[out=200,in=170] (agr.west);
+\draw[arr] (rule.east) -- (gate.170);
+\draw[arr] (val.east) -- (gate.west);
+\draw[arr] (agr.east) -- node[lbl, below right] {evidence score} (gate.200);
+\draw[arr] (gate.east) -- node[lbl, above] {$s\le\hat\tau$} (auto.west);
+\draw[arr] (gate.east) -- node[lbl, below] {$s>\hat\tau$ or commit} (pi.west);
+\draw[arr] (pi) -- (audit);
+\draw[arr] (auto.east) to[out=-30,in=30] (audit.east);
+\draw[arr, dashed, ttwo] (pi.south west) -- node[lbl, above, sloped] {PI label} (cal.east);
+\draw[arr, dashed, ttwo] (cal) -- node[lbl, right] {update $\hat\tau$} (gate);
+\end{tikzpicture}}

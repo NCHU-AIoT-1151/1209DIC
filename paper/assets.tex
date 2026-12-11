@@ -1,0 +1,90 @@
+% =====================================================================
+% assets.tex -- every infographic and table of main.tex on its own
+% tightly cropped page (same source files as the paper).
+% Overleaf: Menu -> Main document -> assets.tex, Recompile, download
+% the PDF as assets.pdf, then run render_images.py to get PNG files.
+% Page order (must match render_images.py):
+%   1 fig_success_path_evolution   2 fig_research_positioning
+%   3 fig_architecture             4 tab_article_summary
+%   5 tab_swot_4x5                 6 tab_top10_success_paths
+%   7 tab_candidates               8 tab_top3_core_techniques
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}   % Times, like IEEEtran
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{url}
+\usepackage[active,tightpage]{preview}
+\setlength\PreviewBorder{10pt}
+
+\input{shared_defs}
+
+% IEEEtran conference geometry: two columns of 252pt, text width 516pt
+\newlength{\ieeetext}\setlength{\ieeetext}{516pt}
+\newlength{\ieeecol}\setlength{\ieeecol}{252pt}
+
+% white page background so the PNGs are not transparent
+\pagecolor{white}
+
+\begin{document}
+
+% Give every \cite the same number it has in the paper: the reference
+% list is numbered by order, so count the \bibitem entries (output discarded).
+\makeatletter
+\newcounter{assetref}
+\setbox0=\vbox{%
+  \renewenvironment{thebibliography}[1]{%
+    \def\bibitem##1{\stepcounter{assetref}%
+      \expandafter\xdef\csname b@##1\endcsname{\arabic{assetref}}}}{}%
+  \input{references}%
+}
+\makeatother
+
+\begin{preview}\begin{minipage}{\ieeetext}\centering
+\input{figures/fig_success_path_evolution}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeecol}\centering
+\input{figures/fig_research_positioning}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeetext}\centering
+\input{figures/fig_architecture}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeetext}\centering
+{\normalsize\textsc{Article Summary Table (AI Techniques T1--T3 and Domain Knowledge)}}\par\medskip
+\input{tables/tab_article_summary}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeetext}\centering
+{\normalsize\textsc{SWOT 4$\times$5 Table of Method Families}}\par\medskip
+\input{tables/tab_swot_4x5}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeetext}\centering
+{\normalsize\textsc{Top-10 DL Success Paths}}\par\medskip
+\input{tables/tab_top10_success_paths}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeecol}\centering
+{\normalsize\textsc{Candidate Techniques and Top-3 Decision}}\par\medskip
+\input{tables/tab_candidates}
+\end{minipage}\end{preview}
+
+\begin{preview}\begin{minipage}{\ieeecol}\centering
+{\normalsize\textsc{Three Core Techniques (T1--T3)}}\par\medskip
+\input{tables/tab_top3_core_techniques}
+\end{minipage}\end{preview}
+
+\end{document}

@@ -1,0 +1,22 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}P{0.4cm}P{2.7cm}LP{3.0cm}P{2.6cm}@{}}
+\toprule
+ID & Success path & Evolution (year) & 2026--2027 direction & Role in LabSteward 2.0 \\
+\midrule
+P1 & Network Architecture & MLP (1986) $\to$ LeNet (1998) $\to$ AlexNet (2012) $\to$ ResNet (2015) $\to$ ViT (2020) $\to$ KAN (2024) & KAN, MoE, hybrid architectures & Indirect (inside the LLM) \\
+P2 & Sequential Modeling & RNN (1990) $\to$ LSTM (1997) $\to$ Transformer (2017) $\to$ S4 (2021) $\to$ Mamba (2023) $\to$ Mamba-2 (2024) & Selective / hybrid SSM & Backbone for T3 \\
+P3 & Training Optimization & Backprop (1986) $\to$ Adam (2014) $\to$ BatchNorm (2015) $\to$ AdamW (2017) $\to$ Lion (2023) $\to$ Muon (2024) & Adaptive optimisers, low-precision training & Not targeted \\
+P4 & Representation Learning & Autoencoder (2006) $\to$ word2vec (2013) $\to$ BERT (2018) $\to$ SimCLR (2020) $\to$ CLIP (2021) $\to$ DINOv2 (2023) $\to$ DINOv3 (2025) & Self-supervised foundation models & Dense retriever embeddings in T1 \\
+P5 & Generative Learning & VAE (2013) $\to$ GAN (2014) $\to$ Normalizing Flow (2015) $\to$ DDPM (2020) $\to$ Flow Matching (2022) & One-step generation, Flow-GRPO, diffusion LLM & Not targeted \\
+P6 & Foundation Models \& Alignment & GPT-3 (2020) $\to$ InstructGPT/RLHF (2022) $\to$ DPO (2023) $\to$ reasoning models (2024) $\to$ RL with verifiable rewards (2025) & Reasoning LLMs, small on-premise LLMs & Planner LLM (v1, kept) \\
+\rowcolor{tone!10}
+P7 & \textbf{Retrieval- \& Tool-Augmented Agents} & BM25 (1994) $\to$ DPR, RAG (2020) $\to$ Toolformer, ReAct (2023) $\to$ Self-RAG, CRAG (2024) $\to$ GraphRAG, Agentic RAG (2024--2025) & Agentic RAG with verified citations, policy-following agents & \textbf{Primary path --- T1} \\
+\rowcolor{ttwo!10}
+P8 & \textbf{Trustworthy \& Uncertainty-Aware DL} & Conformal prediction (2005) $\to$ MC Dropout (2016) $\to$ Deep Ensembles, calibration (2017) $\to$ CQR (2019) $\to$ ACI (2021) $\to$ semantic entropy (2023--2024) $\to$ conformal risk control (2024) & Conformal guarantees for LLM agents, selective escalation & \textbf{T2} \\
+P9 & Efficient \& Edge AI & Distillation (2015) $\to$ Deep Compression (2016) $\to$ MobileNet (2017) $\to$ INT8 quantisation (2018) $\to$ MCUNet (2020) $\to$ LoRA (2021) $\to$ QLoRA (2023) & On-device small models, TinyML & Edge deployment of T3 \\
+\rowcolor{tthree!10}
+P10 & \textbf{Time-Series \& Sensor Learning (AIoT)} & NILM (1992) $\to$ Neural NILM (2015) $\to$ Seq2Point (2018) $\to$ BERT4NILM (2020) $\to$ time-series foundation models (2024) & Zero-shot sensing models, SSMs on micro-controllers & \textbf{T3} \\
+\bottomrule
+\end{tabularx}

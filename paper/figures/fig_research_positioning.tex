@@ -1,0 +1,19 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  tech/.style={draw, rounded corners=2pt, text width=2.9cm, align=center, inner sep=2.5pt, line width=0.7pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[circle, draw=gray!70, fill=oldgray, minimum size=2.5cm, align=center, text width=2.2cm] (v1) at (0,0)
+  {\textbf{LabSteward v1}\\(2026)\\ReAct + rules\\+ HITL + audit};
+\node[tech, draw=tone, fill=tone!10] (t1) at (5.2,1.35) {\textbf{T1} Agentic Hybrid RAG\\\emph{Evidence}};
+\node[tech, draw=ttwo, fill=ttwo!10] (t2) at (5.2,0) {\textbf{T2} Conformal UQ + escalation\\\emph{Reliability}};
+\node[tech, draw=tthree, fill=tthree!10] (t3) at (5.2,-1.35) {\textbf{T3} Utilisation sensing (NILM)\\\emph{Reality}};
+\draw[arr, tone] (v1.20) -- (t1.west);
+\draw[arr, ttwo] (v1.east) -- (t2.west);
+\draw[arr, tthree] (v1.-20) -- (t3.west);
+\node[font=\scriptsize\bfseries, text=newgreen] at (2.6,2.0) {$\Rightarrow$ 2026--2027};
+\node[draw=newgreen, fill=newgreen, text=white, rounded corners=2pt, text width=7.6cm, align=center, inner sep=3pt] at (2.6,-2.55)
+  {From record-based, rule-only bookkeeping to sensing-grounded, evidence-cited and risk-controlled agentic stewardship};
+\end{tikzpicture}}

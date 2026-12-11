@@ -1,0 +1,60 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  box/.style={draw, rounded corners=2pt, text width=3.3cm, align=center, inner sep=2.2pt, font=\scriptsize},
+  old/.style={box, fill=oldgray, draw=gray!60},
+  new/.style={box, fill=newgreen, draw=newgreen!70!black, text=white, line width=0.8pt},
+  yr/.style={font=\scriptsize\bfseries, text=gray!60!black, anchor=east},
+  arr/.style={-{Stealth[length=1.6mm]}, gray!70, thick},
+  hdr/.style={font=\small\bfseries, align=center, text width=4.6cm}
+]
+% ---- column T1 / P7
+\node[hdr, text=tone] (h1) at (0,0) {T1 $\leftarrow$ P7\\Retrieval \& Tool-Augmented Agents};
+\node[old, below=4mm of h1] (a1) {\textbf{BM25}\\probabilistic term relevance};
+\node[old, below=of a1] (a2) {\textbf{DPR / RAG}\\dense retrieval + generation};
+\node[old, below=of a2] (a3) {\textbf{ReAct / Toolformer}\\interleave reasoning and tools};
+\node[old, below=of a3] (a4) {\textbf{Self-RAG / CRAG}\\self-critique of retrieval};
+\node[old, below=of a4] (a5) {\textbf{Agentic RAG / GraphRAG}\\agent decides what to retrieve};
+\node[new, below=of a5] (a6) {\textbf{Agentic Hybrid RAG (ours)}\\clause-level, cited, rule-checked};
+\node[yr] at ([xshift=-1mm]a1.west) {1994};
+\node[yr] at ([xshift=-1mm]a2.west) {2020};
+\node[yr] at ([xshift=-1mm]a3.west) {2023};
+\node[yr] at ([xshift=-1mm]a4.west) {2024};
+\node[yr] at ([xshift=-1mm]a5.west) {2025};
+\node[yr, text=newgreen] at ([xshift=-1mm]a6.west) {2026--27};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[arr] (\i) -- (\j);
+% ---- column T2 / P8
+\node[hdr, text=ttwo] (h2) at (6,0) {T2 $\leftarrow$ P8\\Trustworthy \& Uncertainty-Aware DL};
+\node[old, below=4mm of h2] (b1) {\textbf{Conformal prediction}\\finite-sample coverage};
+\node[old, below=of b1] (b2) {\textbf{MC Dropout / Ensembles}\\approximate Bayesian spread};
+\node[old, below=of b2] (b3) {\textbf{CQR}\\adaptive conformal intervals};
+\node[old, below=of b3] (b4) {\textbf{ACI}\\coverage under drift};
+\node[old, below=of b4] (b5) {\textbf{Semantic entropy / CRC}\\LLM doubt, bounded risk};
+\node[new, below=of b5] (b6) {\textbf{Conformal escalation (ours)}\\know when to ask the PI};
+\node[yr] at ([xshift=-1mm]b1.west) {2005};
+\node[yr] at ([xshift=-1mm]b2.west) {2016--17};
+\node[yr] at ([xshift=-1mm]b3.west) {2019};
+\node[yr] at ([xshift=-1mm]b4.west) {2021};
+\node[yr] at ([xshift=-1mm]b5.west) {2024};
+\node[yr, text=newgreen] at ([xshift=-1mm]b6.west) {2026--27};
+\foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[arr] (\i) -- (\j);
+% ---- column T3 / P10
+\node[hdr, text=tthree] (h3) at (12,0) {T3 $\leftarrow$ P10\\Time-Series \& Sensor Learning};
+\node[old, below=4mm of h3] (c1) {\textbf{NILM (Hart)}\\edge-event signatures};
+\node[old, below=of c1] (c2) {\textbf{Neural NILM}\\CNN / LSTM disaggregation};
+\node[old, below=of c2] (c3) {\textbf{Seq2Point}\\window $\to$ midpoint power};
+\node[old, below=of c3] (c4) {\textbf{BERT4NILM}\\transformer disaggregation};
+\node[old, below=of c4] (c5) {\textbf{TimesFM / Chronos}\\time-series foundation models};
+\node[new, below=of c5] (c6) {\textbf{Utilisation sensing (ours)}\\measured, not declared};
+\node[yr] at ([xshift=-1mm]c1.west) {1992};
+\node[yr] at ([xshift=-1mm]c2.west) {2015};
+\node[yr] at ([xshift=-1mm]c3.west) {2018};
+\node[yr] at ([xshift=-1mm]c4.west) {2020};
+\node[yr] at ([xshift=-1mm]c5.west) {2024};
+\node[yr, text=newgreen] at ([xshift=-1mm]c6.west) {2026--27};
+\foreach \i/\j in {c1/c2,c2/c3,c3/c4,c4/c5,c5/c6} \draw[arr] (\i) -- (\j);
+% ---- legend
+\node[old, text width=2.2cm, below=6mm of a6] (lg1) {earlier milestone};
+\node[new, text width=2.2cm, right=3mm of lg1] {adopted in this work};
+\end{tikzpicture}}

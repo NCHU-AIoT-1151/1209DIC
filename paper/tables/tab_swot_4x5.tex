@@ -1,0 +1,13 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}P{1.35cm}LLLLL@{}}
+\toprule
+ & \textbf{C1} Record system + rule engine & \textbf{C2} End-to-end LLM assistant & \textbf{C3} Single-shot RAG & \textbf{C4} Tool-using ReAct agent (LabSteward v1) & \textbf{C5} Proposed: T1 + T2 + T3 \\
+\midrule
+\textbf{Strengths} & Exact, auditable thresholds; cheap & Natural language; no forms & Answers cite updatable sources \cite{rag} & Numbers from tools; HITL; RBAC \cite{react,duan} & Measured inputs, cited evidence, calibrated risk bound \\
+\textbf{Weaknesses} & Silent outside encoded rules; trusts its inputs & Hallucinated numbers and clauses \cite{magesh} & Cannot judge evidence sufficiency; no numeric reasoning & Utilisation declared; $\tau$ undefined; unstable pass$^k$ \cite{taubench} & More components; needs labelled calibration data and sensors \\
+\textbf{Opportunities} & Rule files are easy to update & Stronger reasoning models each year & Hybrid sparse--dense retrieval \cite{rrf,liu} & Agentic RAG and tool protocols \cite{agenticrag} & PI decisions become calibration labels; edge AI makes sensing cheap \cite{mcunet} \\
+\textbf{Threats} & Rules diverge from practice; data entry errors & Legal liability for wrong advice & Retrieved but irrelevant clauses look authoritative & Over-escalation fatigue or false release & Exchangeability broken by drift (mitigated by ACI \cite{aci}); privacy of usage data \\
+\bottomrule
+\end{tabularx}

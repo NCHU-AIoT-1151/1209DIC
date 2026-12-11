@@ -1,0 +1,27 @@
+% Extracted from main.tex; used by both main.tex and assets.tex
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}P{0.3cm}P{3.1cm}P{0.75cm}P{3.0cm}LL@{}}
+\toprule
+\# & Article (venue, year) & Group & Core method & Key finding & Gap / use in LabSteward 2.0 \\
+\midrule
+1 & Yao \emph{et al.}, ReAct \cite{react} (ICLR 2023) & T1 & Interleaved reasoning traces and tool actions & Outperforms reasoning-only and acting-only prompting on QA and decision tasks & Planner pattern kept from v1; no retrieval policy or uncertainty \\
+2 & Lewis \emph{et al.}, RAG \cite{rag} (NeurIPS 2020) & T1 & Dense retriever + seq2seq generator, end-to-end & Retrieval improves knowledge-intensive generation and makes knowledge updatable & Single-shot retrieval; no check that evidence is sufficient \\
+3 & Asai \emph{et al.}, Self-RAG \cite{selfrag} (ICLR 2024) & T1 & LLM emits reflection tokens to decide when to retrieve and to critique outputs & Better factuality and citation accuracy than standard RAG & Needs a trained critic; we use a rule-checked, verifier-based variant \\
+4 & Singh \emph{et al.}, Agentic RAG survey \cite{agenticrag} (arXiv 2025) & T1 & Taxonomy of agents that plan, route and iterate retrieval & Agentic retrieval suits multi-step, tool-rich tasks & Survey; no guarantee on wrong answers \\
+5 & Gao \emph{et al.}, ALCE \cite{alce} (EMNLP 2023) & T1 & Benchmark and metrics for LLM answers with citations & Even strong LLMs miss citation support for a large share of statements & Provides citation recall/precision metrics for our evaluation \\
+6 & Magesh \emph{et al.} \cite{magesh} (J. Empirical Legal Stud. 2025) & Domain & Audit of commercial RAG-based legal research tools & RAG reduces but does not remove legal hallucination & Motivates clause-level verification and abstention in T1 \\
+7 & Romano \emph{et al.}, CQR \cite{cqr} (NeurIPS 2019) & T2 & Conformalised quantile regression & Adaptive intervals with finite-sample marginal coverage & Directly used for the market-value interval \\
+8 & Angelopoulos \emph{et al.}, CRC \cite{crc} (ICLR 2024) & T2 & Conformal control of any bounded monotone loss & Expected loss below a user-set level, distribution-free & Basis of the escalation gate (replaces $\tau$) \\
+9 & Gibbs \& Cand\`{e}s, ACI \cite{aci} (NeurIPS 2021) & T2 & Online update of the miscoverage level & Long-run coverage under distribution shift & Market prices drift; keeps T2 calibrated \\
+10 & Ren \emph{et al.}, KnowNo \cite{knowno} (CoRL 2023) & T2 & Conformal prediction over LLM planner options & Robot asks for help only when the prediction set is ambiguous & Closest idea to our escalation; not used for compliance or valuation \\
+11 & Farquhar \emph{et al.} \cite{semanticentropy} (Nature 2024) & T2 & Semantic entropy over sampled LLM answers & Detects confabulations across models and tasks & One input signal to our non-conformity score \\
+12 & Zhang \emph{et al.}, Seq2Point \cite{seq2point} (AAAI 2018) & T3 & CNN maps a power window to the midpoint appliance power & Strong disaggregation on REDD and UK-DALE & Model for shared-plug benches; homes, not laboratories \\
+13 & Yue \emph{et al.}, BERT4NILM \cite{bert4nilm} (NILM 2020) & T3 & Bidirectional transformer for disaggregation & Competitive with or better than CNN baselines & Heavier; candidate after edge quantisation \\
+14 & Ansari \emph{et al.}, Chronos \cite{chronos} (TMLR 2024) & T3 & Tokenised time-series language model & Strong zero-shot forecasting & Possible zero-shot prior for new devices \\
+15 & Duan \emph{et al.} \cite{duan} (arXiv 2026) & Domain & LLM clarifies parameters, solver optimises inventory & Hybrid design 32.1\% cheaper than end-to-end LLM & Same principle as v1 rule engine; no uncertainty, no sensing \\
+16 & Yao \emph{et al.}, $\tau$-bench \cite{taubench} (arXiv 2024) & Domain & Policy-following tool agents with simulated users; pass$^k$ & Retail pass$^8$ below 25\% & Motivates T2 escalation; pass$^k$ reused as metric \\
+17 & Huymajer \emph{et al.} \cite{huymajer} (EAAI 2025) & Domain & Regression algorithms for heavy-equipment residual value & ML beats traditional methods but is sensitive to pre-processing & Point estimates only; CQR adds intervals \\
+18 & Control Yuan report \cite{cy2013} (2013) & Domain & Audit of NSC-funded instruments & Zero- or low-utilisation instruments at eight universities & Motivates measured (T3) rather than declared utilisation \\
+\bottomrule
+\end{tabularx}
