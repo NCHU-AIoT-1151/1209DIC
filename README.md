@@ -7,8 +7,8 @@
 |---|---|
 | 1. 對話 | [`DIC5_dialogue.md`](DIC5_dialogue.md)：課堂整理紀錄 ＋ 與 AI 完成作業的對話逐字稿 |
 | 2. Intro / Related Work / Proposed Scheme（LaTeX paper） | [`paper/main.tex`](paper/main.tex)、`paper/main.pdf` |
-| 資訊圖表 | [`images/fig1_success_path_evolution.png`](images/)、`fig2_research_positioning.png`、`fig3_architecture.png` |
-| Article Summary Table | [`images/table_article_summary.png`](images/)（另附 SWOT 4x5、Top-10 Success Paths、候選技術、Top-3 表） |
+| 資訊圖表 | [`fig1_success_path_evolution.png`](images/fig1_success_path_evolution.png)、[`fig2_research_positioning.png`](images/fig2_research_positioning.png)、[`fig3_architecture.png`](images/fig3_architecture.png)（見下方[資訊圖表](#資訊圖表)） |
+| Article Summary Table | [`table_article_summary.png`](images/table_article_summary.png)（另附 SWOT 4x5、Top-10 Success Paths、候選技術、Top-3 表，見下方[表格](#表格)） |
 
 ## 研究定位
 
@@ -22,6 +22,42 @@ From record-based, rule-only bookkeeping to sensing-grounded, evidence-cited and
 | T1 | Agentic Hybrid RAG（BM25 + dense + RRF，逐條驗證引用） | Know the Rules | P7 Retrieval- & Tool-Augmented Agents（主路徑） |
 | T2 | Conformal UQ（CQR 殘值區間 ＋ Conformal Risk Control 升級閘門） | Know What You Don't Know | P8 Trustworthy & Uncertainty-Aware DL |
 | T3 | 智慧插座 ＋ NILM（Seq2Point）量測使用率 | Know What Is Really Used | P10 Time-Series & Sensor Learning (AIoT) |
+
+## 資訊圖表
+
+**Fig. 1 — DL Success Path Evolution**
+
+![DL Success Path Evolution](images/fig1_success_path_evolution.png)
+
+**Fig. 2 — Research Positioning**
+
+![Research Positioning](images/fig2_research_positioning.png)
+
+**Fig. 3 — LabSteward 2.0 Architecture**
+
+![LabSteward 2.0 Architecture](images/fig3_architecture.png)
+
+## 表格
+
+**Article Summary Table（AI Techniques T1–T3 and Domain Knowledge）**
+
+![Article Summary Table](images/table_article_summary.png)
+
+**SWOT 4×5 Table of Method Families**
+
+![SWOT 4x5 Table](images/table_swot_4x5.png)
+
+**Top-10 DL Success Paths**
+
+![Top-10 DL Success Paths](images/table_top10_success_paths.png)
+
+**Candidate Techniques and Top-3 Decision**
+
+![Candidate Techniques](images/table_candidates.png)
+
+**Three Core Techniques (T1–T3)**
+
+![Three Core Techniques](images/table_top3_core_techniques.png)
 
 ## 資料夾結構
 
